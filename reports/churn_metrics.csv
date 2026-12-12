@@ -1,0 +1,7 @@
+model,split,rows,prevalence,roc_auc,pr_auc,recall_top10pct,precision_top10pct,brier,mean_predicted
+rule: cancel flag + manual renewal,valid,815817,0.0663,0.7984,0.2249,0.4017,0.2663,,
+rule: cancel flag + manual renewal,test,1022490,0.0833,0.764,0.2401,0.361,0.3006,,
+logistic regression,valid,815817,0.0663,0.8805,0.393,0.5637,0.3738,0.0505,0.0906
+logistic regression,test,1022490,0.0833,0.7303,0.1978,0.1991,0.1658,0.0886,0.1267
+xgboost,valid,815817,0.0663,0.9231,0.5426,0.6408,0.4249,0.0418,0.0708
+xgboost,test,1022490,0.0833,0.7371,0.2212,0.3175,0.2644,0.1095,0.1283
