@@ -1,0 +1,9 @@
+data/
+models/
+mlruns/
+.venv/
+__pycache__/
+*.parquet
+*.csv
+.ipynb_checkpoints/
+.env

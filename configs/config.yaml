@@ -1,0 +1,12 @@
+paths:
+  raw: data/raw
+  parquet: data/parquet
+  silver: data/silver
+  gold: data/gold
+
+duckdb:
+  memory_limit: 2GB
+  threads: 2
+
+project:
+  churn_window_days: 90

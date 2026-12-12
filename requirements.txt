@@ -1,0 +1,17 @@
+duckdb
+pyarrow
+pandas
+numpy
+pyyaml
+lifelines
+scikit-learn
+xgboost
+shap
+mlflow
+matplotlib
+plotly
+streamlit
+fastapi
+uvicorn
+pytest
+jupyter
