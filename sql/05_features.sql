@@ -57,6 +57,8 @@ SELECT
   (d.first_tx_date < DATE '2015-02-01') AS tenure_truncated,
   d.n_tx, d.n_cancels, d.n_discounted, d.avg_paid, d.n_tx_last_90d,
   (DATE '${SNAP}' - d.last_tx_date) AS days_since_last_tx,
+  ((d.expire_at_snap - d.last_tx_date) - d.payment_plan_days) AS bonus_days,
+  (d.last_tx_date = last_day(d.last_tx_date))::INT AS bought_on_month_end,
   m.city, m.age, m.gender, m.registered_via,
   CASE WHEN m.reg_date <= DATE '${SNAP}'
        THEN DATE '${SNAP}' - m.reg_date END AS days_since_registration,
