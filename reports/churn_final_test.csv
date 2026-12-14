@@ -1,0 +1,7 @@
+target,status,model,prevalence,roc_auc,pr_auc,top10_recall,top10_precision,roc_auc_non_cohort,cohort_users,cohort_prevalence,mean_pred,brier,brier_constant,mean_pred_cohort
+2016-11-01,FINAL TEST (untouched),rule,0.0925,0.8646,0.364,0.415,0.384,0.8651,57961,0.0174,,,,
+2016-11-01,FINAL TEST (untouched),xgb_recent3 (declared),0.0925,0.9476,0.7913,0.7177,0.664,0.9498,57961,0.0174,0.0917,0.0369,0.084,0.0284
+2016-11-01,FINAL TEST (untouched),xgb_all_expanding (reference only),0.0925,0.9141,0.6099,0.4878,0.4513,0.9412,57961,0.0174,0.1435,0.0772,0.084,0.7259
+2016-12-01,inspected earlier,rule,0.0833,0.764,0.2401,0.361,0.3006,0.7638,60240,0.018,,,,
+2016-12-01,inspected earlier,xgb_recent3 (declared),0.0833,0.7909,0.581,0.5919,0.4929,0.7928,60240,0.018,0.0666,0.0499,0.0763,0.0195
+2016-12-01,inspected earlier,xgb_all_expanding (reference only),0.0833,0.7726,0.503,0.5132,0.4274,0.7871,60240,0.018,0.0885,0.0582,0.0763,0.2962
