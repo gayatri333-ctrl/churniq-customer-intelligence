@@ -1,0 +1,5 @@
+value_risk_segment,users,mean_p_churn,actual_churn,value_at_risk,share_of_users,share_of_value_at_risk
+"High value, high risk",65160,0.3006,0.2837,25964792.64,0.0633,0.4866
+"High value, low risk",447994,0.0141,0.0145,9029268.3975,0.4353,0.1692
+"Low value, high risk",140690,0.4711,0.4796,16566349.4902,0.1367,0.3105
+"Low value, low risk",375402,0.0058,0.0074,1795063.7171,0.3647,0.0336
