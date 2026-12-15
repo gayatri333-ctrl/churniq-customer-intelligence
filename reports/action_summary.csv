@@ -1,0 +1,5 @@
+action,users,observed_churn,mean_p_churn,value_at_risk,share_of_users,share_of_value_at_risk
+1. Urgent save offer (already cancelled),3914,0.5828,0.3453,1913341.7888,0.0038,0.0359
+2. Pre-expiry reminder + one-click auto-renew,100482,0.5812,0.5448,8472666.8309,0.0976,0.1588
+3. Prompt to enable auto-renew,97009,0.2148,0.235,22908189.0135,0.0943,0.4294
+5. No action (monitor),827841,0.0166,0.0187,20061276.6116,0.8043,0.376

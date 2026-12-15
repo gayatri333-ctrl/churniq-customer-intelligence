@@ -1,0 +1,61 @@
+import numpy as np
+import pandas as pd
+
+from src.config import ROOT, path
+from src.db import get_con
+
+SNAPSHOT = "2016-11-01"
+
+ACTIONS = {
+    1: "1. Urgent save offer (already cancelled)",
+    2: "2. Pre-expiry reminder + one-click auto-renew",
+    3: "3. Prompt to enable auto-renew",
+    4: "4. Offer a longer plan",
+    5: "5. No action (monitor)",
+}
+
+
+def assign_action(df):
+    conds = [
+        df["last_is_cancel"] == 1,
+        (df["is_auto_renew"] == 0) & (df["days_to_expire"] <= 14),
+        df["is_auto_renew"] == 0,
+        df["payment_plan_days"] <= 7,
+    ]
+    return np.select(conds, [ACTIONS[i] for i in range(1, 5)], default=ACTIONS[5])
+
+
+def main():
+    con = get_con()
+    G = path("gold").as_posix()
+    feats = con.execute(f"""
+        SELECT msno, churn_90d, last_is_cancel, is_auto_renew, days_to_expire, payment_plan_days
+        FROM read_parquet('{G}/snapshots/snap_{SNAPSHOT}.parquet')
+    """).df()
+    scores = con.execute(f"""
+        SELECT msno, p_churn, value_at_risk, value_risk_segment
+        FROM read_parquet('{G}/customer_scores_{SNAPSHOT}.parquet')
+    """).df()
+    df = feats.merge(scores, on="msno", how="inner")
+    assert len(df) == len(feats) == len(scores), "row counts differ after merge"
+    df["action"] = assign_action(df)
+
+    t = df.groupby("action").agg(
+        users=("msno", "size"), observed_churn=("churn_90d", "mean"),
+        mean_p_churn=("p_churn", "mean"), value_at_risk=("value_at_risk", "sum"))
+    t["share_of_users"] = t["users"] / t["users"].sum()
+    t["share_of_value_at_risk"] = t["value_at_risk"] / t["value_at_risk"].sum()
+    print("\n--- How risky is each action group? (observed outcomes, not action effects) ---")
+    print(t.round(3).to_string())
+    t.round(4).to_csv(ROOT / "reports" / "action_summary.csv")
+
+    print("\n--- Action x value/risk segment (user counts) ---")
+    print(pd.crosstab(df["action"], df["value_risk_segment"]).to_string())
+
+    out = path("gold") / f"customer_actions_{SNAPSHOT}.parquet"
+    df[["msno", "action", "value_risk_segment", "p_churn", "value_at_risk"]].to_parquet(out, index=False)
+    print("\nSaved:", out)
+
+
+if __name__ == "__main__":
+    main()
