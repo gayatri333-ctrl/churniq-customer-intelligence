@@ -5,9 +5,10 @@ from src.config import ROOT, path
 from src.db import get_con
 
 SNAPSHOT = "2016-11-01"
-HIGH_RISK_PCT = 0.80     # same cut as the value/risk segments
+HIGH_RISK_PCT = 0.80
 
 ACTIONS = {
+    0: "0. Free trial: convert to paid plan",
     1: "1. Urgent save offer (already cancelled)",
     2: "2. Pre-expiry reminder + one-click auto-renew",
     3: "3. Prompt to enable auto-renew",
@@ -17,14 +18,15 @@ ACTIONS = {
 
 
 def assign_action(df):
-    high_risk = df["p_churn"] >= df["p_churn"].quantile(HIGH_RISK_PCT)
+    high_risk = df["p_churn"] >= df.loc[~df["is_trial"], "p_churn"].quantile(HIGH_RISK_PCT)
     conds = [
+        df["is_trial"],
         df["last_is_cancel"] == 1,
         (df["is_auto_renew"] == 0) & (df["days_to_expire"] <= 14),
         df["is_auto_renew"] == 0,
         high_risk,
     ]
-    return np.select(conds, [ACTIONS[i] for i in range(1, 5)], default=ACTIONS[5])
+    return np.select(conds, [ACTIONS[i] for i in range(0, 5)], default=ACTIONS[5])
 
 
 def main():
@@ -35,11 +37,12 @@ def main():
         FROM read_parquet('{G}/snapshots/snap_{SNAPSHOT}.parquet')
     """).df()
     scores = con.execute(f"""
-        SELECT msno, p_churn, value_at_risk, value_risk_segment
+        SELECT msno, p_churn, value_at_risk, value_risk_segment, is_trial
         FROM read_parquet('{G}/customer_scores_{SNAPSHOT}.parquet')
     """).df()
     df = feats.merge(scores, on="msno", how="inner")
     assert len(df) == len(feats) == len(scores), "row counts differ after merge"
+    df["is_trial"] = df["is_trial"].astype(bool)
     df["action"] = assign_action(df)
 
     t = df.groupby("action").agg(
