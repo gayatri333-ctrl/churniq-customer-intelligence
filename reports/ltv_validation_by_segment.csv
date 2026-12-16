@@ -1,0 +1,5 @@
+plan_segment,users,c_renewal,expected,realised,no_churn,realised/expected,realised/no_churn
+long (32d+) / manual,56653,0.3,44414502.526,46154386.0,64268885.0,1.039,0.718
+monthly (8-31d) / auto,831755,0.036,470994856.02,512859145.0,516314390.0,1.089,0.993
+monthly (8-31d) / manual,90095,0.196,39676290.564,53967179.0,71637936.0,1.36,0.753
+short (<=7d) / manual,50743,0.573,2300.015,2468308.0,37110.0,1073.17,66.513

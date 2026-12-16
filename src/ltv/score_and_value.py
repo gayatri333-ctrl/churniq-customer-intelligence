@@ -106,9 +106,9 @@ print(f"ranked by churn probability: {captured(df['p_churn']):.3f}")
 print(f"ranked by value at risk:     {captured(df['value_at_risk']):.3f}")
 
 out_cols = ["msno", "churn_90d", "p_churn", "value_if_renewed", "expected_value_12m",
-            "value_at_risk", "value_risk_segment", "plan_segment", "days_to_expire",
-            "payment_plan_days", "plan_list_price", "is_auto_renew", "tenure_days",
-            "n_tx_last_90d", "bonus_days"]
+            "value_at_risk", "value_risk_segment", "plan_segment", "c_renewal",
+            "days_to_expire", "payment_plan_days", "plan_list_price", "is_auto_renew",
+            "tenure_days", "n_tx_last_90d", "bonus_days"]
 out = path("gold") / f"customer_scores_{SNAPSHOT}.parquet"
 df[out_cols].to_parquet(out, index=False)
 print("\nSaved:", out)
