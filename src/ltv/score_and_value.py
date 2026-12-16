@@ -57,6 +57,13 @@ del tr
 df["plan_segment"] = segment(df)
 c = df["plan_segment"].map(c_seg).fillna(c_all)
 df["c_renewal"] = c
+
+# free-trial users: list price 0 on a plan of 7 days or less -> renewal value is not modelled
+df["is_trial"] = ((df["plan_list_price"].astype(float).fillna(0) == 0)
+                  & (df["payment_plan_days"].astype(float) <= 7))
+print(f"\nTrial users (list price 0, plan <= 7d): {int(df['is_trial'].sum()):,} "
+      f"({df['is_trial'].mean():.1%}) - value not modelled")
+
 pd_eff = df["payment_plan_days"].astype(float).clip(7, 365)
 q = (1 - c) ** (30 / pd_eff)                       # monthly retention after the first renewal
 d = (1 + ANNUAL_DISCOUNT) ** (-1 / 12)             # monthly discount factor
@@ -68,11 +75,14 @@ df["value_if_renewed"] = W
 df["expected_value_12m"] = (1 - df["p_churn"]) * W
 df["value_at_risk"] = df["p_churn"] * W
 
-high_value = W > W.median()
-high_risk = df["p_churn"] >= df["p_churn"].quantile(0.80)
+# value/risk cut-offs are computed on non-trial users only
+nt = ~df["is_trial"]
+high_value = W > W[nt].median()
+high_risk = df["p_churn"] >= df.loc[nt, "p_churn"].quantile(0.80)
 df["value_risk_segment"] = np.select(
-    [high_value & high_risk, high_value & ~high_risk, ~high_value & high_risk],
-    ["High value, high risk", "High value, low risk", "Low value, high risk"],
+    [df["is_trial"], high_value & high_risk, high_value & ~high_risk, ~high_value & high_risk],
+    ["Free-trial (value not modelled)", "High value, high risk",
+     "High value, low risk", "Low value, high risk"],
     default="Low value, low risk",
 )
 
@@ -106,7 +116,7 @@ print(f"ranked by churn probability: {captured(df['p_churn']):.3f}")
 print(f"ranked by value at risk:     {captured(df['value_at_risk']):.3f}")
 
 out_cols = ["msno", "churn_90d", "p_churn", "value_if_renewed", "expected_value_12m",
-            "value_at_risk", "value_risk_segment", "plan_segment", "c_renewal",
+            "value_at_risk", "value_risk_segment", "plan_segment", "c_renewal", "is_trial",
             "days_to_expire", "payment_plan_days", "plan_list_price", "is_auto_renew",
             "tenure_days", "n_tx_last_90d", "bonus_days"]
 out = path("gold") / f"customer_scores_{SNAPSHOT}.parquet"
