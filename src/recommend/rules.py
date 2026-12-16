@@ -5,22 +5,24 @@ from src.config import ROOT, path
 from src.db import get_con
 
 SNAPSHOT = "2016-11-01"
+HIGH_RISK_PCT = 0.80     # same cut as the value/risk segments
 
 ACTIONS = {
     1: "1. Urgent save offer (already cancelled)",
     2: "2. Pre-expiry reminder + one-click auto-renew",
     3: "3. Prompt to enable auto-renew",
-    4: "4. Offer a longer plan",
+    4: "4. Review: model-flagged high risk, no billing trigger",
     5: "5. No action (monitor)",
 }
 
 
 def assign_action(df):
+    high_risk = df["p_churn"] >= df["p_churn"].quantile(HIGH_RISK_PCT)
     conds = [
         df["last_is_cancel"] == 1,
         (df["is_auto_renew"] == 0) & (df["days_to_expire"] <= 14),
         df["is_auto_renew"] == 0,
-        df["payment_plan_days"] <= 7,
+        high_risk,
     ]
     return np.select(conds, [ACTIONS[i] for i in range(1, 5)], default=ACTIONS[5])
 
@@ -51,6 +53,14 @@ def main():
 
     print("\n--- Action x value/risk segment (user counts) ---")
     print(pd.crosstab(df["action"], df["value_risk_segment"]).to_string())
+
+    df["plan_bucket"] = pd.cut(df["payment_plan_days"].astype(float),
+                               bins=[-np.inf, 7, 31, np.inf],
+                               labels=["7d or less", "8-31d", "32d or more"]).astype(str)
+    p = df.groupby(["action", "plan_bucket"]).agg(
+        users=("msno", "size"), observed_churn=("churn_90d", "mean")).round(3)
+    print("\n--- Action x plan length ---")
+    print(p.to_string())
 
     out = path("gold") / f"customer_actions_{SNAPSHOT}.parquet"
     df[["msno", "action", "value_risk_segment", "p_churn", "value_at_risk"]].to_parquet(out, index=False)
