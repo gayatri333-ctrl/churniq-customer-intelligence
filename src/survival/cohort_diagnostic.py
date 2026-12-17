@@ -1,6 +1,6 @@
 import pandas as pd
 
-from src.config import path
+from src.config import ROOT, path
 from src.db import get_con
 
 G = f"'{path('gold').as_posix()}/survival_table.parquet'"
@@ -21,6 +21,10 @@ df = con.execute(f"""
       AND spell_start + 60 <= DATE '2017-03-31'
     GROUP BY 1 ORDER BY 1
 """).df()
+
 print(df.to_string(index=False))
 print("\nCorrelation of month-1 retention with each composition column:")
 print(df.drop(columns=["cohort", "users"]).corr()["ret_month1"].round(2).to_string())
+
+df.to_csv(ROOT / "reports" / "cohort_composition.csv", index=False)
+print("\nSaved reports/cohort_composition.csv")
